@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="radial-gradient-1" cx="512" cy="440" r="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17575a"/>
+      <stop offset="1" stop-color="#0a2b2c"/>
+    </radialGradient>
+  </defs>
+  <title>Icon</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="background" x="0" y="0" width="1024" height="1024" fill="url(#radial-gradient-1)"/>
+    <path id="moon" d="M307.61 291.43 C417.859 219.01 564.649 239.118 651.362 338.519 C738.075 437.92 738.075 586.08 651.362 685.481 C564.649 784.882 417.859 804.99 307.61 732.57 C403.259 763.829 508.155 729.878 567.349 648.502 C626.542 567.127 626.542 456.873 567.349 375.498 C508.155 294.122 403.259 260.171 307.61 291.43 Z" fill="#f0e6c4"/>
+    <circle id="dot_1_next" data-name="dot 1 next" cx="440.39" cy="345.25" r="32.76" fill="#e9b95a"/>
+    <circle id="dot_2" data-name="dot 2" cx="525.05" cy="410.22" r="32.76" fill="#f0e6c4"/>
+    <circle id="dot_3" data-name="dot 3" cx="557.14" cy="512" r="32.76" fill="#f0e6c4"/>
+    <circle id="dot_4" data-name="dot 4" cx="525.05" cy="613.78" r="32.76" fill="#f0e6c4"/>
+    <circle id="dot_5" data-name="dot 5" cx="440.39" cy="678.75" r="32.76" fill="#f0e6c4"/>
+  </g>
+</svg>
