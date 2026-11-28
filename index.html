@@ -73,7 +73,7 @@
   }
 
   /* Hero */
-  .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+  .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
   .hero h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
   .hero h1 span { color: var(--accent); }
   .hero p.lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
@@ -84,8 +84,10 @@
   }
   .badge small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
   .badge strong { font-size: 17px; }
-  .hero-shot { display: flex; justify-content: center; }
-  .hero-shot img { width: min(320px, 80vw); height: auto; filter: drop-shadow(0 24px 48px rgba(0,0,0,0.45)); }
+  /* Two watches side by side: the classic face, and Advanced A a little lower beside it. */
+  .hero-shot { display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+  .hero-shot img { width: min(240px, 44vw); height: auto; filter: drop-shadow(0 24px 48px rgba(0,0,0,0.45)); }
+  .hero-shot img + img { margin-top: 44px; }
   @media (max-width: 800px) {
     .hero { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
     .hero p.lead { margin-left: auto; margin-right: auto; }
@@ -173,6 +175,7 @@
       </div>
       <div class="hero-shot">
         <img src="images/wearos-1.png" alt="The Only Prayer Times watch face on a round watch, showing the time, the next prayer with a countdown, the battery and weather, and all prayer times of the day" width="577" height="961">
+        <img src="images/advanced-a.png" alt="The Advanced A watch face on a round watch, showing the time over a graph of the sun's path through the day with the prayer times marked on it" width="577" height="961">
       </div>
     </div>
   </div>
