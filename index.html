@@ -63,7 +63,14 @@
   nav.links { display: flex; gap: 20px; font-size: 15px; }
   nav.links a { color: var(--muted); text-decoration: none; }
   nav.links a:hover { color: var(--text); }
-  @media (max-width: 560px) { nav.links { gap: 14px; font-size: 14px; } nav.links .opt { display: none; } }
+  @media (max-width: 720px) { nav.links .opt { display: none; } }
+  @media (max-width: 560px) { nav.links { gap: 14px; font-size: 14px; } }
+  @media (max-width: 400px) {
+    header.top .wrap { gap: 8px; }
+    nav.links { gap: 9px; font-size: 13px; }
+    .brand { font-size: 14px; gap: 6px; }
+    .brand img { width: 24px; height: 24px; }
+  }
 
   /* Hero */
   .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
@@ -111,6 +118,16 @@
     border: 10px solid #22252b; background: #000; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
   }
 
+  /* Advanced watch faces */
+  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .face { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; text-align: center; }
+  .face img { width: min(250px, 100%); height: auto; display: block; margin: 0 auto 12px; }
+  .face h3 { font-size: 17px; margin: 0 0 6px; }
+  .face p { margin: 0; color: var(--muted); font-size: 15px; }
+  .notes { color: var(--muted); font-size: 15px; margin: 24px 0 0; padding-left: 20px; max-width: 46em; }
+  .notes li { margin-bottom: 4px; }
+  @media (max-width: 860px) { .faces { grid-template-columns: 1fr; } }
+
   /* Languages */
   .langs { display: flex; flex-wrap: wrap; gap: 10px; }
   .langs span { padding: 8px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
@@ -136,6 +153,7 @@
     <nav class="links">
       <a class="opt" href="#features">Features</a>
       <a href="#screenshots">Screenshots</a>
+      <a class="opt" href="#advanced">Advanced faces</a>
       <a href="#privacy">Privacy</a>
       <a href="#support">Support</a>
     </nav>
@@ -154,7 +172,7 @@
         </div>
       </div>
       <div class="hero-shot">
-        <img src="images/wearos-1.png" alt="The Only Prayer Times watch face on a round watch, showing the time, the next prayer with a countdown, and all prayer times of the day" width="385" height="641">
+        <img src="images/wearos-1.png" alt="The Only Prayer Times watch face on a round watch, showing the time, the next prayer with a countdown, the battery and weather, and all prayer times of the day" width="577" height="961">
       </div>
     </div>
   </div>
@@ -170,7 +188,7 @@
         </div>
         <div class="feature">
           <h3>On your watch face</h3>
-          <p>A dedicated Wear OS watch face, and complications for Wear OS and Apple Watch faces: next prayer, all times, a single time, or the Hijri date.</p>
+          <p>A dedicated Wear OS watch face with the battery and weather beside the next prayer, and complications for Wear OS and Apple Watch faces: next prayer, all times, a single time, or the Hijri date.</p>
         </div>
         <div class="feature">
           <h3>Your calculation method</h3>
@@ -199,10 +217,10 @@
 
       <div class="platform">
         <h3>Wear OS</h3>
-        <p>For watches with Wear OS 3 or later, such as Samsung Galaxy Watch and Google Pixel Watch.</p>
+        <p>For watches with Wear OS 3 or later, such as Samsung Galaxy Watch and Google Pixel Watch. The watch face needs Wear OS 5 or later.</p>
         <div class="shots wear">
-          <figure><img src="images/wearos-1.png" alt="Watch face with the next prayer, a countdown and all prayer times" width="385" height="641" loading="lazy"><figcaption>Watch face</figcaption></figure>
-          <figure><img src="images/wearos-2.png" alt="App showing the next prayer and the list of today's times with minus and plus buttons" width="385" height="641" loading="lazy"><figcaption>Today's times</figcaption></figure>
+          <figure><img src="images/wearos-1.png" alt="Watch face with the next prayer and a countdown between a battery ring and a weather ring, and all prayer times below" width="577" height="961" loading="lazy"><figcaption>Watch face</figcaption></figure>
+          <figure><img src="images/wearos-2.png" alt="App showing the next prayer and the list of today's times with minus and plus buttons" width="577" height="961" loading="lazy"><figcaption>Today's times</figcaption></figure>
           <figure><img src="images/wearos-3.png" alt="Settings screen with the calculation method" width="385" height="641" loading="lazy"><figcaption>Calculation method</figcaption></figure>
           <figure><img src="images/wearos-4.png" alt="Settings screen with the Hijri date and prayer alerts" width="385" height="641" loading="lazy"><figcaption>Hijri date and alerts</figcaption></figure>
         </div>
@@ -217,6 +235,36 @@
           <figure><img src="images/apple-hijri.png" alt="Apple Watch settings with the Hijri date moved one day forward" width="416" height="496" loading="lazy"><figcaption>Hijri date</figcaption></figure>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="advanced">
+    <div class="wrap">
+      <h2>Advanced watch faces</h2>
+      <p class="sub">Three more watch faces for Wear OS that draw the day's sky: where the sun is now, when each prayer falls, the moon's phase and the Hijri date. Coming soon to Google Play.</p>
+      <div class="faces">
+        <div class="face">
+          <img src="images/advanced-a.png" alt="Advanced A watch face: a large clock over a graph of the sun's path with dotted lines at the prayer times, then battery, moon and weather circles and the next prayer" width="577" height="961" loading="lazy">
+          <h3>Advanced A · Sun graph</h3>
+          <p>The whole day from left to right, with Dhuhr in the middle. The sun moves along its curve, and a dotted line marks each prayer time, the next one in gold.</p>
+        </div>
+        <div class="face">
+          <img src="images/advanced-b.png" alt="Advanced B watch face: battery, moon and weather circles, the clock, a sky graph with the sun in the middle, and a grid of the six named times" width="577" height="961" loading="lazy">
+          <h3>Advanced B · Sky and times</h3>
+          <p>The sun stays in the middle while the day scrolls past behind it, over a grid of the six times with their names.</p>
+        </div>
+        <div class="face">
+          <img src="images/advanced-c.png" alt="Advanced C watch face: a ring of sky round the edge with the sun on it and the prayer times inside, and the clock, next prayer and three circles in the middle" width="577" height="961" loading="lazy">
+          <h3>Advanced C · Sky ring</h3>
+          <p>The 24 hours as a ring round the face, noon at the top and midnight at the bottom. It can also mark the thirds and the middle of the night.</p>
+        </div>
+      </div>
+      <ul class="notes">
+        <li>The next prayer and the time left are on every face, turning red in the last 30 minutes.</li>
+        <li>The moon is drawn at its real phase, with the Hijri date round it.</li>
+        <li>The battery, moon and weather circles can be swapped for other complications in the watch face's editor.</li>
+        <li>They need Wear OS 5 or later and the Only Prayer Times app, which draws the sky and the moon for them.</li>
+      </ul>
     </div>
   </section>
 
@@ -240,16 +288,17 @@
       <h2>Privacy policy</h2>
       <p class="sub">The short version: your location stays on your watch. The app collects nothing and sends nothing.</p>
       <div class="policy">
-        <p class="date">Effective 25 November 2026. Applies to Only Prayer Times for Wear OS (including its watch face) and for Apple Watch.</p>
+        <p class="date">Effective 28 November 2026. Applies to Only Prayer Times for Wear OS (including its watch faces) and for Apple Watch.</p>
 
         <h3>What the app uses</h3>
-        <p>To calculate prayer times, the app needs to know roughly where you are. It asks your watch for its location only while you use the app, and only when you allow it. The location is stored on the watch, together with your settings (calculation method, Asr school, time adjustments, Hijri date adjustment, alerts on or off, and language).</p>
+        <p>To calculate prayer times, the app needs to know roughly where you are. It asks your watch for its location only while you use the app, and only when you allow it. The location is rounded to about a kilometre and stored on the watch, together with your settings (calculation method, Asr school, time adjustments, Hijri date adjustment, alerts on or off, and language). The saved location is kept out of backups.</p>
 
         <h3>What the app does not do</h3>
         <ul>
           <li>It does not send your location or any other data to us or to anyone else. All calculations happen on the watch.</li>
           <li>It has no accounts, no advertising, no analytics and no tracking.</li>
           <li>It does not use the internet. Your watch's own location service may use Wi-Fi, mobile networks or your paired phone to find its position; that is handled by Google (Wear OS) or Apple (watchOS) under their own privacy policies.</li>
+          <li>The battery level, the weather and any other complication you put on a watch face come from the watch itself. The app does not read, store or send them.</li>
         </ul>
 
         <h3>Permissions</h3>
@@ -260,7 +309,7 @@
         </ul>
 
         <h3>Your control</h3>
-        <p>You can turn location or notifications off at any time in your watch's settings. Uninstalling the app removes everything it stored.</p>
+        <p>You can remove the saved location at any time with <strong>Forget location</strong> in the app's settings, and turn location or notifications off in your watch's settings. Uninstalling the app removes everything it stored.</p>
 
         <h3>Children</h3>
         <p>The app collects no personal data from anyone, including children.</p>
