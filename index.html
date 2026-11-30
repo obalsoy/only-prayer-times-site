@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" href="images/icon.png">
 <meta property="og:title" content="Only Prayer Times">
 <meta property="og:description" content="Prayer times on your watch. Calculated on the watch, nothing sent anywhere.">
-<meta property="og:image" content="images/wearos-1.png">
+<meta property="og:url" content="https://bitslab.app/">
+<meta property="og:image" content="https://bitslab.app/images/wearos-1.png">
 <style>
   :root {
     --bg: #0b0c0e;
@@ -41,6 +42,10 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  a:focus-visible, .shots:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: 16px; top: -48px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; z-index: 20; }
+  .skip:focus { top: 8px; }
   body {
     margin: 0;
     background: var(--bg);
@@ -137,25 +142,26 @@
   .langs { display: flex; flex-wrap: wrap; gap: 10px; }
   .langs span { padding: 8px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
 
-  /* Privacy */
-  .policy { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
-  .policy h3 { font-size: 18px; margin: 24px 0 6px; }
-  .policy h3:first-of-type { margin-top: 8px; }
-  .policy p, .policy li { color: var(--muted); }
-  .policy ul { padding-left: 20px; }
-  .policy .date { font-size: 14px; color: var(--muted); }
-  @media (max-width: 540px) { .policy { padding: 20px; } }
+  /* Privacy and terms */
+  .legal-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+  .legal-links a { font-weight: 600; }
+  address.maker { font-style: normal; color: var(--muted); font-size: 15px; line-height: 1.7; }
 
   footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+  footer .tm { flex-basis: 100%; }
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><img src="images/icon.png" alt="" width="28" height="28">Only Prayer Times</a>
-    <nav class="links">
+    <nav class="links" aria-label="Site">
       <a class="opt" href="#features">Features</a>
       <a href="#screenshots">Screenshots</a>
       <a class="opt" href="#advanced">Advanced faces</a>
@@ -202,7 +208,7 @@
         </div>
         <div class="feature">
           <h3>Match your mosque</h3>
-          <p>Move any time a minute earlier or later with the − and + buttons, to match a local timetable.</p>
+          <p>Calculated times can differ by a few minutes from your mosque's timetable. Move any time a minute earlier or later with the − and + buttons to match it.</p>
         </div>
         <div class="feature">
           <h3>Hijri date</h3>
@@ -224,18 +230,18 @@
       <div class="platform">
         <h3>Wear OS</h3>
         <p>For watches with Wear OS 3 or later, such as Samsung Galaxy Watch and Google Pixel Watch. The watch face needs Wear OS 5 or later.</p>
-        <div class="shots wear">
+        <div class="shots wear" tabindex="0" role="region" aria-label="Wear OS screenshots">
           <figure><img src="images/wearos-1.png" alt="Watch face with the next prayer and a countdown between a battery ring and a weather ring, and all prayer times below" width="577" height="961" loading="lazy"><figcaption>Watch face</figcaption></figure>
           <figure><img src="images/wearos-2.png" alt="App showing the next prayer and the list of today's times with minus and plus buttons" width="577" height="961" loading="lazy"><figcaption>Today's times</figcaption></figure>
-          <figure><img src="images/wearos-3.png" alt="Settings screen with the calculation method" width="385" height="641" loading="lazy"><figcaption>Calculation method</figcaption></figure>
-          <figure><img src="images/wearos-4.png" alt="Settings screen with the Hijri date and prayer alerts" width="385" height="641" loading="lazy"><figcaption>Hijri date and alerts</figcaption></figure>
+          <figure><img src="images/wearos-3.png" alt="Settings screen with the calculation method" width="577" height="961" loading="lazy"><figcaption>Calculation method</figcaption></figure>
+          <figure><img src="images/wearos-4.png" alt="Settings screen with the Hijri date and prayer alerts" width="577" height="961" loading="lazy"><figcaption>Hijri date and alerts</figcaption></figure>
         </div>
       </div>
 
       <div class="platform">
         <h3>Apple Watch</h3>
         <p>For Apple Watch with watchOS 10 or later. No iPhone app needed. The prayer times and alerts are free; one purchase unlocks the complications for Apple's watch faces and the sky pages.</p>
-        <div class="shots apple">
+        <div class="shots apple" tabindex="0" role="region" aria-label="Apple Watch screenshots">
           <figure><img src="images/apple-face.png" alt="Apple's Modular watch face with the next prayer in a ring, all six prayer times in the middle and the Hijri date below" width="416" height="496" loading="lazy"><figcaption>Modular face</figcaption></figure>
           <figure><img src="images/apple-infograph.png" alt="Apple's Infograph watch face with prayer times in the four corners, and a sky ring, the Hijri date and the moon in the circles" width="416" height="496" loading="lazy"><figcaption>Infograph face</figcaption></figure>
           <figure><img src="images/apple-times.png" alt="Apple Watch app showing the next prayer, a countdown and today's times" width="416" height="496" loading="lazy"><figcaption>Today's times</figcaption></figure>
@@ -251,8 +257,8 @@
       <h2>Advanced watch faces</h2>
       <p class="sub">The day's sky on your wrist: where the sun is now, when each prayer falls, the moon's phase and the Hijri date. Three more watch faces for Wear OS, and the same designs for Apple Watch. Coming soon.</p>
       <div class="platform">
-        <h3 class="with-icon"><img src="images/advanced-icon.png" alt="" width="40" height="40">Wear OS</h3>
-        <p>Three watch faces, each with its own layout.</p>
+        <h3 class="with-icon"><img src="images/advanced-icon.png" alt="" width="40" height="40">Only Prayer Times Advanced for Wear OS</h3>
+        <p>A separate app with three watch faces, each with its own layout. It installs beside Only Prayer Times.</p>
       <div class="faces">
         <div class="face">
           <img src="images/advanced-a.png" alt="Advanced A watch face: a large clock over a graph of the sun's path with dotted lines at the prayer times, then battery, moon and weather circles and the next prayer" width="577" height="961" loading="lazy">
@@ -267,21 +273,21 @@
         <div class="face">
           <img src="images/advanced-c.png" alt="Advanced C watch face: a ring of sky round the edge with the sun on it and the prayer times inside, and the clock, next prayer and three circles in the middle" width="577" height="961" loading="lazy">
           <h3>Advanced C · Sky ring</h3>
-          <p>The 24 hours as a ring round the face, noon at the top and midnight at the bottom. It can also mark the thirds and the middle of the night.</p>
+          <p>The 24 hours as a ring round the face, noon at the top and midnight at the bottom. It also marks the thirds and the middle of the night.</p>
         </div>
       </div>
       <ul class="notes">
         <li>The next prayer and the time left are on every face, turning red in the last 30 minutes.</li>
         <li>The moon is drawn at its real phase, with the Hijri date round it.</li>
         <li>The battery, moon and weather circles can be swapped for other complications in the watch face's editor.</li>
-        <li>They need Wear OS 5 or later and the Only Prayer Times app, which draws the sky and the moon for them.</li>
+        <li>They need Wear OS 5 or later. The Only Prayer Times Advanced app draws the sky and the moon for them.</li>
       </ul>
       </div>
 
       <div class="platform">
         <h3>Apple Watch</h3>
         <p>Apple Watch doesn't allow custom watch faces, so the same designs come two ways: as pages inside the app, one swipe from the times, and as complications for Apple's own faces. They are part of the same app, unlocked with one purchase.</p>
-        <div class="shots apple">
+        <div class="shots apple" tabindex="0" role="region" aria-label="Apple Watch advanced pages and complications">
           <figure><img src="images/apple-page-a.png" alt="Apple Watch page with the date, a large clock, the sun graph with the prayer times, three circles for battery, moon and time left, and the next prayer" width="416" height="496" loading="lazy"><figcaption>Page A · Sun graph</figcaption></figure>
           <figure><img src="images/apple-page-b.png" alt="Apple Watch page with three circles, the clock, the sky scrolling past the sun and a grid of the six prayer times" width="416" height="496" loading="lazy"><figcaption>Page B · Sky and times</figcaption></figure>
           <figure><img src="images/apple-page-c.png" alt="Apple Watch page with a ring of sky round the clock, the prayer times inside the ring and the sun on it" width="416" height="496" loading="lazy"><figcaption>Page C · Sky ring</figcaption></figure>
@@ -316,44 +322,14 @@
 
   <section id="privacy">
     <div class="wrap">
-      <h2>Privacy policy</h2>
-      <p class="sub">The short version: your location stays on your watch. The app collects nothing and sends nothing.</p>
-      <div class="policy">
-        <p class="date">Effective 28 November 2026. Applies to Only Prayer Times for Wear OS (including its watch faces) and for Apple Watch.</p>
-
-        <h3>What the app uses</h3>
-        <p>To calculate prayer times, the app needs to know roughly where you are. It asks your watch for its location only while you use the app, and only when you allow it. The location is rounded to about a kilometre and stored on the watch, together with your settings (calculation method, Asr school, time adjustments, Hijri date adjustment, alerts on or off, and language). The saved location is kept out of backups.</p>
-
-        <h3>What the app does not do</h3>
-        <ul>
-          <li>It does not send your location or any other data to us or to anyone else. All calculations happen on the watch.</li>
-          <li>It has no accounts, no advertising, no analytics and no tracking.</li>
-          <li>It does not use the internet. Your watch's own location service may use Wi-Fi, mobile networks or your paired phone to find its position; that is handled by Google (Wear OS) or Apple (watchOS) under their own privacy policies.</li>
-          <li>The battery level, the weather and any other complication you put on a watch face come from the watch itself. The app does not read, store or send them.</li>
-        </ul>
-
-        <h3>Permissions</h3>
-        <ul>
-          <li><strong>Location</strong>: to calculate prayer times for where you are.</li>
-          <li><strong>Notifications</strong> (optional): to alert you when a prayer time begins. Alerts are scheduled on the watch.</li>
-          <li><strong>Alarms</strong> (Wear OS): so alerts arrive exactly on time.</li>
-        </ul>
-
-        <h3>Purchases</h3>
-        <p>On Apple Watch, the one-time unlock is bought through Apple's App Store and handled by Apple under its own privacy policy. The app only learns whether the unlock has been bought; it receives no payment or personal details.</p>
-
-        <h3>Your control</h3>
-        <p>You can remove the saved location at any time with <strong>Forget location</strong> in the app's settings, and turn location or notifications off in your watch's settings. Uninstalling the app removes everything it stored.</p>
-
-        <h3>Children</h3>
-        <p>The app collects no personal data from anyone, including children.</p>
-
-        <h3>Changes</h3>
-        <p>If this policy changes, the new version will be published on this page with a new date.</p>
-
-        <h3>Contact</h3>
-        <p>Questions about privacy: <a href="mailto:support@bitslab.app">support@bitslab.app</a>.</p>
-      </div>
+      <h2>Privacy and terms</h2>
+      <p class="sub">The short version: your location stays on your watch, rounded to about a kilometre. The apps collect nothing and send nothing, and this website sets no cookies.</p>
+      <ul class="legal-links">
+        <li><a href="privacy.html">Privacy policy</a></li>
+        <li><a href="terms.html">Terms of use</a></li>
+        <li><a href="terms.html#refunds">Refunds</a></li>
+        <li><a href="privacy.html#cookies">Cookies</a></li>
+      </ul>
     </div>
   </section>
 
@@ -361,14 +337,25 @@
     <div class="wrap">
       <h2>Support</h2>
       <p class="sub">Found a problem, or does a time not match your mosque's timetable? Write to <a href="mailto:support@bitslab.app">support@bitslab.app</a>. Please mention your watch model, the calculation method you use and your city.</p>
+      <address class="maker">
+        Only Prayer Times is made by <strong>BITS LAB</strong><br>
+        3966 Brown Park Dr Ste H, Hilliard, OH 43026, USA<br>
+        Phone: <a href="tel:+12245193111">+1 224-519-3111</a> · Email: <a href="mailto:support@bitslab.app">support@bitslab.app</a>
+      </address>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Only Prayer Times · Website version 0.2.0</span>
-    <span>Wear OS is a trademark of Google LLC. Apple Watch is a trademark of Apple Inc.</span>
+    <span>© 2026 BITS LAB · Website version 0.2.0</span>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="privacy.html#cookies">Cookies</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="terms.html#refunds">Refunds</a>
+    </nav>
+    <span class="tm">Wear OS, Google Play and Pixel Watch are trademarks of Google LLC. Apple Watch, watchOS and App Store are trademarks of Apple Inc. Galaxy Watch is a trademark of Samsung Electronics Co., Ltd. Only Prayer Times is not made or endorsed by Google, Apple or Samsung.</span>
   </div>
 </footer>
 
