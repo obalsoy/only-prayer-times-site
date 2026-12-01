@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Website version: change it here and in the footer together. -->
-<meta name="version" content="1.0.0">
+<meta name="version" content="1.0.1">
 <title>Only Prayer Times</title>
 <meta name="description" content="Prayer times on your watch, calculated on the watch from your location. For Wear OS and Apple Watch. Nothing is sent anywhere.">
 <link rel="icon" type="image/png" href="images/icon.png">
@@ -134,6 +134,7 @@
   .face img { width: min(250px, 100%); height: auto; display: block; margin: 0 auto 12px; }
   .face h3 { font-size: 17px; margin: 0 0 6px; }
   .face p { margin: 0; color: var(--muted); font-size: 15px; }
+  .face p.how { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 13px; }
   .notes { color: var(--muted); font-size: 15px; margin: 24px 0 0; padding-left: 20px; max-width: 46em; }
   .notes li { margin-bottom: 4px; }
   @media (max-width: 860px) { .faces { grid-template-columns: 1fr; } }
@@ -265,29 +266,33 @@
       <p class="sub">The day's sky on your wrist: where the sun is now, when each prayer falls, the moon's phase and the Hijri date. Three more watch faces for Wear OS, and the same designs for Apple Watch. Coming soon.</p>
       <div class="platform">
         <h3 class="with-icon"><img src="images/advanced-icon.png" alt="" width="40" height="40">Only Prayer Times Advanced for Wear OS</h3>
-        <p>A separate app with three watch faces, each with its own layout. It installs beside Only Prayer Times.</p>
+        <p>A separate app that installs beside Only Prayer Times and draws the sky and the moon for three watch faces, each with its own layout. On Wear OS 6 or later the app brings the Sky ring face with it. The other two faces are separate downloads on Google Play.</p>
       <div class="faces">
         <div class="face">
           <img src="images/advanced-a.png" alt="Advanced A watch face: a large clock over a graph of the sun's path with dotted lines at the prayer times, then battery, moon and weather circles and the next prayer" width="577" height="961" loading="lazy">
           <h3>Advanced A · Sun graph</h3>
           <p>The whole day from left to right, with Dhuhr in the middle. The sun moves along its curve, and a dotted line marks each prayer time, the next one in gold.</p>
+          <p class="how">Separate download</p>
         </div>
         <div class="face">
           <img src="images/advanced-b.png" alt="Advanced B watch face: battery, moon and weather circles, the clock, a sky graph with the sun in the middle, and a grid of the six named times" width="577" height="961" loading="lazy">
           <h3>Advanced B · Sky and times</h3>
           <p>The sun stays in the middle while the day scrolls past behind it, over a grid of the six times with their names.</p>
+          <p class="how">Separate download</p>
         </div>
         <div class="face">
           <img src="images/advanced-c.png" alt="Advanced C watch face: a ring of sky round the edge with the sun on it and the prayer times inside, and the clock, next prayer and three circles in the middle" width="577" height="961" loading="lazy">
           <h3>Advanced C · Sky ring</h3>
           <p>The 24 hours as a ring round the face, noon at the top and midnight at the bottom. It also marks the thirds and the middle of the night.</p>
+          <p class="how">Comes with the app</p>
         </div>
       </div>
       <ul class="notes">
         <li>The next prayer and the time left are on every face, turning red in the last 30 minutes.</li>
         <li>The moon is drawn at its real phase, with the Hijri date round it.</li>
         <li>The battery, moon and weather circles can be swapped for other complications in the watch face's editor.</li>
-        <li>They need Wear OS 5 or later. The Only Prayer Times Advanced app draws the sky and the moon for them.</li>
+        <li>On Wear OS 6 or later, the Sky ring appears in your list of watch faces once the app is installed. Choose it like any other face.</li>
+        <li>The faces need Wear OS 5 or later and the Only Prayer Times Advanced app, which draws the sky and the moon for them.</li>
       </ul>
       </div>
 
@@ -373,7 +378,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 BITS LAB · Website version 1.0.0</span>
+    <span>© 2026 BITS LAB · Website version 1.0.1</span>
     <nav aria-label="Legal">
       <a href="privacy.html">Privacy policy</a>
       <a href="privacy.html#cookies">Cookies</a>
