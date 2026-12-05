@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the watch faces · Only Prayer Times</title>
+<meta name="description" content="Try the six Advanced watch faces of Only Prayer Times in your browser: pick a place, a date and a time of day and see the sky and the prayer times as the watch shows them.">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<meta property="og:title" content="Try the watch faces · Only Prayer Times">
+<meta property="og:description" content="The six Advanced watch faces, drawn in your browser for any place, date and time.">
+<meta property="og:url" content="https://bitslab.app/faces.html">
+<meta property="og:image" content="https://bitslab.app/images/advanced-c.png">
+<style>
+  /* The clock face of the watch faces, served from this site (SIL Open Font License; see faces/Saira-OFL.txt). */
+  @font-face { font-family: "Saira"; font-weight: 300; font-style: normal; font-display: swap; src: url("faces/Saira-Light.ttf") format("truetype"); }
+  :root {
+    --bg: #0b0c0e;
+    --surface: #16181c;
+    --surface-2: #1e2127;
+    --text: #eef0f2;
+    --muted: #a3a9b2;
+    --accent: #ecd9a6;
+    --accent-strong: #d9bd72;
+    --line: #2a2e35;
+    --watch-shadow: rgba(0,0,0,0.45);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #faf8f3;
+      --surface: #ffffff;
+      --surface-2: #f2efe7;
+      --text: #17191c;
+      --muted: #5b616b;
+      --accent: #8a6a1c;
+      --accent-strong: #6f5412;
+      --line: #e3ded2;
+      --watch-shadow: rgba(40,30,10,0.18);
+      color-scheme: light;
+    }
+  }
+  * { box-sizing: border-box; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: 16px; top: -48px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; z-index: 20; }
+  .skip:focus { top: 8px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-strong); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  /* Top bar, as on the home page */
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .brand img { width: 28px; height: 28px; border-radius: 50%; }
+  nav.links { display: flex; gap: 20px; font-size: 15px; }
+  nav.links a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  nav.links a:hover { color: var(--text); }
+  @media (max-width: 560px) { nav.links { gap: 14px; font-size: 14px; } }
+  @media (max-width: 460px) { nav.links .opt { display: none; } }
+  @media (max-width: 400px) {
+    header.top .wrap { gap: 8px; }
+    nav.links { gap: 9px; font-size: 13px; }
+    .brand { font-size: 14px; gap: 6px; }
+    .brand img { width: 24px; height: 24px; }
+  }
+
+  .intro { padding: 48px 0 8px; }
+  .intro h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; text-wrap: balance; }
+  .intro p { color: var(--muted); margin: 0; max-width: 42em; font-size: 18px; }
+
+  /* The controls */
+  .controls {
+    margin: 28px 0 8px; padding: 18px 20px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line);
+    display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 14px 16px; align-items: center;
+  }
+  .controls .name { color: var(--muted); font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; min-width: 0; }
+  .chip {
+    font: inherit; font-size: 14px; color: var(--text); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 36px;
+  }
+  .chip:hover { border-color: var(--muted); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; }
+  #clockOut { font: 300 30px/1 "Saira", -apple-system, sans-serif; min-width: 4.6em; font-variant-numeric: tabular-nums; }
+  #time { width: 100%; accent-color: var(--accent-strong); margin: 0; min-height: 28px; }
+  input[type="date"] {
+    font: inherit; font-size: 15px; color: var(--text); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-height: 36px;
+  }
+  .summary { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
+    .controls .name { margin-top: 6px; }
+    .time { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  }
+
+  /* The faces */
+  .faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; padding: 36px 0 24px; }
+  @media (max-width: 980px) { .faces { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .faces { grid-template-columns: minmax(0, 1fr); } }
+  figure.face { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; min-width: 0; }
+  figure.face canvas { display: block; width: min(320px, 100%); aspect-ratio: 1; height: auto; filter: drop-shadow(0 18px 36px var(--watch-shadow)); }
+  figcaption { display: flex; flex-direction: column; gap: 4px; max-width: 26em; }
+  figcaption h2 { font-size: 18px; margin: 0; }
+  figcaption h2 span { color: var(--muted); font-weight: 400; }
+  figcaption p { margin: 0; color: var(--muted); font-size: 15px; }
+  .styles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+
+  .notes { border-top: 1px solid var(--line); padding: 28px 0 8px; color: var(--muted); font-size: 15px; }
+  .notes ul { margin: 0; padding-left: 20px; max-width: 50em; }
+  .notes li { margin-bottom: 6px; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 32px; padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+  footer .tm { flex-basis: 100%; }
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="images/icon.png" alt="" width="28" height="28">Only Prayer Times</a>
+    <nav class="links" aria-label="Site">
+      <a class="opt" href="index.html#advanced">Advanced faces</a>
+      <a href="index.html#privacy">Privacy</a>
+      <a href="index.html#support">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Try the watch faces</h1>
+      <p>The six Advanced watch faces for Wear OS, drawn here the way the watch draws them. Pick a place, a date and a time of day to see where the sun is, when each prayer falls and how the Earth turns into night.</p>
+    </div>
+
+    <section class="controls" aria-label="Place, date and time">
+      <span class="name" id="placeName">Place</span>
+      <div class="row" role="group" aria-labelledby="placeName">
+        <button type="button" class="chip" data-place="0" aria-pressed="true">Makkah</button>
+        <button type="button" class="chip" data-place="1" aria-pressed="false">Istanbul</button>
+        <button type="button" class="chip" data-place="2" aria-pressed="false">London</button>
+        <button type="button" class="chip" data-place="3" aria-pressed="false">New York</button>
+        <button type="button" class="chip" data-place="4" aria-pressed="false">Jakarta</button>
+        <button type="button" class="chip" data-place="5" aria-pressed="false">Cape Town</button>
+      </div>
+
+      <label class="name" for="date">Date</label>
+      <div class="row">
+        <input type="date" id="date">
+        <button type="button" class="chip" id="now" aria-pressed="true">Now</button>
+      </div>
+
+      <label class="name" for="time">Time</label>
+      <div class="time">
+        <output id="clockOut" for="time">12:00 pm</output>
+        <input type="range" id="time" min="0" max="1439" step="1" value="720">
+      </div>
+
+      <span class="name" id="beforeName">10 minutes before</span>
+      <div class="row" role="group" aria-labelledby="beforeName">
+        <button type="button" class="chip" data-before="fajr">Fajr</button>
+        <button type="button" class="chip" data-before="sunrise">Sunrise</button>
+        <button type="button" class="chip" data-before="dhuhr">Dhuhr</button>
+        <button type="button" class="chip" data-before="asr">Asr</button>
+        <button type="button" class="chip" data-before="maghrib">Maghrib</button>
+        <button type="button" class="chip" data-before="isha">Isha</button>
+        <button type="button" class="chip" id="play" aria-pressed="false">Play the day</button>
+      </div>
+
+      <p class="summary" id="summary" aria-live="polite"></p>
+    </section>
+
+    <div class="faces">
+      <figure class="face">
+        <canvas id="face-A" role="img" aria-label="Face A, Sun Graph" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>A <span>·</span> Sun Graph</h2>
+          <p>The whole day from left to right, with Dhuhr in the middle. The sun moves along its curve, and a dotted line marks each prayer time, the next one in gold.</p>
+        </figcaption>
+      </figure>
+      <figure class="face">
+        <canvas id="face-B" role="img" aria-label="Face B, Sky and Times" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>B <span>·</span> Sky and Times</h2>
+          <p>The sun stays in the middle while the day scrolls past behind it, over a grid of the six times with their names.</p>
+        </figcaption>
+      </figure>
+      <figure class="face">
+        <canvas id="face-C" role="img" aria-label="Face C, Sky Ring" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>C <span>·</span> Sky Ring</h2>
+          <p>The 24 hours as a ring, noon at the top and midnight at the bottom, with the thirds and the middle of the night. Choose a style in the face's editor:</p>
+          <div class="styles" role="group" aria-label="Style of face C">
+            <button type="button" class="chip" data-style="digital" aria-pressed="true">Digital</button>
+            <button type="button" class="chip" data-style="analog" aria-pressed="false">Analog</button>
+            <button type="button" class="chip" data-style="ticks" aria-pressed="false">Analog with ticks</button>
+          </div>
+        </figcaption>
+      </figure>
+      <figure class="face">
+        <canvas id="face-D" role="img" aria-label="Face D, Earth Band" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>D <span>·</span> Earth Band</h2>
+          <p>The whole Earth with you in the middle. Each line is where that prayer time is happening right now, and it comes towards you from the right.</p>
+        </figcaption>
+      </figure>
+      <figure class="face">
+        <canvas id="face-E" role="img" aria-label="Face E, Polar Earth" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>E <span>·</span> Polar Earth</h2>
+          <p>The Sky Ring with the Earth inside it, seen from above the North Pole. The sun on the ring stands over the half of the Earth it is lighting.</p>
+        </figcaption>
+      </figure>
+      <figure class="face">
+        <canvas id="face-F" role="img" aria-label="Face F, Globe" width="640" height="640"></canvas>
+        <figcaption>
+          <h2>F <span>·</span> Globe</h2>
+          <p>Your side of the Earth, with you in the middle. The daylight and the six prayer lines cross it from the east, and each line reaches you at its time.</p>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="notes" aria-label="About this page">
+      <ul>
+        <li>The times here use the Muslim World League method with Standard Asr. On the watch you choose your own method and can move each time a minute at a time to match your mosque.</li>
+        <li>The battery and the weather in the circles are examples. On the watch they show your watch's battery and the weather where you are, and you can swap them for other complications.</li>
+        <li>The faces are for Wear OS and are coming soon to Google Play. <a href="index.html#advanced">More about the Advanced faces</a>.</li>
+        <li>This page draws the faces in your browser. It sends nothing anywhere and stores nothing on your device.</li>
+        <li>The coastline is from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, which is in the public domain. The clock is set in Saira, under the <a href="faces/Saira-OFL.txt">SIL Open Font License</a>.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 BITS LAB · Website version 1.0.1</span>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="privacy.html#cookies">Cookies</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="terms.html#refunds">Refunds</a>
+    </nav>
+    <span class="tm">Wear OS and Google Play are trademarks of Google LLC. Only Prayer Times is not made or endorsed by Google.</span>
+  </div>
+</footer>
+
+<script src="faces/earth-110m.js" defer></script>
+<script src="faces/faces.js" defer></script>
+</body>
+</html>
