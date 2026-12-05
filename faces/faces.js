@@ -78,7 +78,7 @@ function setup(place, y, m, d){
 /* ---------- words and numbers, as the faces write them ---------- */
 function fmt(t){ t = Math.round(t); t = ((t % DAY) + DAY) % DAY; const h = Math.floor(t / 60); return (h % 12 || 12) + ':' + String(t % 60).padStart(2, '0'); }
 function fmtClock(t){ t = Math.floor(t); t = ((t % DAY) + DAY) % DAY; const h = Math.floor(t / 60); return String(h % 12 || 12).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
-function fmtAP(t){ const h = Math.floor((((Math.round(t) % DAY) + DAY) % DAY) / 60); return fmt(t) + (h < 12 ? ' am' : ' pm'); }
+function fmtAP(t){ t = ((Math.floor(t) % DAY) + DAY) % DAY; const h = Math.floor(t / 60); return fmt(t) + (h < 12 ? ' am' : ' pm'); }
 function countdown(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60); return h > 0 ? h + 'h ' + (m % 60) + 'm' : m + 'm'; }
 function civil(t){ return new Date(Date.UTC(ENV.y, ENV.m, ENV.d + Math.floor(t / DAY), 12)); }
 function dateLabel(t){ const d = civil(t); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
@@ -283,8 +283,24 @@ function ring(c, S){
 const MARIA = [[-.60,-.02,.28,.48,10],[-.30,-.45,.30,.25,-10],[0,-.74,.42,.07,0],[.20,-.42,.17,.16,0],[.38,-.12,.22,.17,20],[.70,-.25,.09,.12,0],
   [.58,.15,.12,.18,10],[.38,.30,.09,.09,0],[0,-.22,.09,.06,0],[-.30,-.08,.17,.12,0],[-.32,.22,.10,.08,0],[-.15,.40,.20,.14,0],[-.48,.42,.10,.10,0]];
 const CRATERS = [[-.12,.72,.95,.05],[-.30,-.10,.75,.04],[-.73,-.30,.95,.03],[-.45,-.05,.6,.03]];
+/* The moon changes slowly, so each picture is kept and drawn again until its phase moves on by a tenth of a day. */
+const MOONS = new Map();
 function moon(c, x0, y0, size, S){
-  const f = size / 100, r = 21 * f, cx = x0 + size / 2, cy = y0 + size / 2, age = moonAge(S.t), southern = ENV.place.lat < 0;
+  const age = Math.round(moonAge(S.t) * 10) / 10, southern = ENV.place.lat < 0;
+  const key = size + ' ' + K.toFixed(3) + ' ' + age + ' ' + southern;
+  let pic = MOONS.get(key);
+  if (!pic){
+    pic = moonPicture(size, age, southern);
+    if (MOONS.size > 40) MOONS.clear();
+    MOONS.set(key, pic);
+  }
+  c.drawImage(pic, x0, y0, size, size);
+  moonText(c, x0, y0, size, S);
+}
+function moonPicture(size, age, southern){
+  const out = document.createElement('canvas'), n = Math.max(8, Math.ceil(size * K)); out.width = n; out.height = n;
+  const c = out.getContext('2d'); c.scale(n / size, n / size);
+  const f = size / 100, r = 21 * f, cx = size / 2, cy = size / 2;
   const pad = 4, box = 2 * (r + pad), px = Math.max(8, Math.ceil(box * K)), kk = px / box;
   const layer = draw => { const cv = document.createElement('canvas'); cv.width = px; cv.height = px; const x = cv.getContext('2d'); x.scale(kk, kk); x.translate(r + pad, r + pad); draw(x); return cv; };
   const seas = x => { for (const m of MARIA){ x.save(); x.translate(m[0] * r, m[1] * r); x.rotate(m[4] * RAD); x.beginPath(); x.ellipse(0, 0, m[2] * r, m[3] * r, 0, 0, TAU); x.fill(); x.restore(); } };
@@ -311,6 +327,10 @@ function moon(c, x0, y0, size, S){
   });
   c.drawImage(lit, cx - r - pad, cy - r - pad, box, box);
   c.restore();
+  return out;
+}
+function moonText(c, x0, y0, size, S){
+  const f = size / 100, cx = x0 + size / 2, cy = y0 + size / 2;
   const h = hijri(S.t); if (!h) return;
   // The day and month over the top, the full month name if it fits large enough, and the year straight below.
   const R = 35.5 * f, room = Math.PI * R * .84, fitted = s => Math.min(16 * f, 16 * f * room / Math.max(width(c, s, 16 * f, { weight: 500 }), 1));
@@ -629,21 +649,38 @@ const FACES = {
   },
 };
 
-/* A round watch: a dark bezel and a black face, the face's 450 units inside it. */
-function drawWatch(cv, draw){
+/*
+  A round watch, drawn as large as its canvas: a dark bezel round a black face with the face's
+  450 units inside it, or with `bare` the face alone, filling the canvas, for store pictures.
+*/
+function drawWatch(cv, draw, bare){
   const cssW = cv.clientWidth || 300, dpr = Math.min(window.devicePixelRatio || 1, 3), n = Math.round(cssW * dpr);
   if (cv.width !== n){ cv.width = n; cv.height = n; }
-  const c = cv.getContext('2d'), s = n / 470;
-  c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 470, 470);
-  disc(c, 235, 235, 232); c.fillStyle = '#000'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#34373e'; c.stroke();
-  c.save(); disc(c, 235, 235, 225); c.clip(); c.translate(10, 10); K = s;
+  const c = cv.getContext('2d');
+  if (bare){
+    const s = n / 450;
+    c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 450, 450);
+    disc(c, 225, 225, 225); c.fillStyle = '#000'; c.fill();
+    c.save(); disc(c, 225, 225, 225); c.clip(); K = s;
+  } else {
+    const s = n / 470;
+    c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 470, 470);
+    disc(c, 235, 235, 232); c.fillStyle = '#000'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#34373e'; c.stroke();
+    c.save(); disc(c, 235, 235, 225); c.clip(); c.translate(10, 10); K = s;
+  }
   draw(c);
   c.restore();
 }
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
-const ui = { place: 0, y: 2026, m: 0, d: 1, now: 720, live: true, styleC: 'digital', playing: false };
+const all = role => document.querySelectorAll('[data-role="' + role + '"]');
+const ui = { place: 0, y: 2026, m: 0, d: 1, now: 720, live: true, styleC: 'digital', playing: false, speed: 5 };
+/* How long Play takes for a whole day, in seconds, one for each step of the speed slider. */
+const SPEEDS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600];
+function speedLabel(s){ const m = Math.floor(s / 60), r = s % 60; return 'A day in ' + (m ? m + ' min' + (r ? ' ' + r + ' s' : '') : r + ' s'); }
+/* The large view: one face filling the window, for looking closely and for recording clips. */
+const big = { open: false, key: 'C', bezel: true, bg: 'black', opener: null };
 let queued = false;
 
 /* The date and time now at the chosen place, from this device's clock. */
@@ -654,32 +691,124 @@ function nowAtPlace(){
   return { y: local.getUTCFullYear(), m: local.getUTCMonth(), d: local.getUTCDate(), t: local.getUTCHours() * 60 + local.getUTCMinutes() };
 }
 function goLive(){
-  const n = nowAtPlace(); ui.y = n.y; ui.m = n.m; ui.d = n.d; ui.now = n.t; ui.live = true; syncControls(); setup(PLACES[ui.place], ui.y, ui.m, ui.d); render();
+  const n = nowAtPlace(); ui.y = n.y; ui.m = n.m; ui.d = n.d; ui.now = n.t; ui.live = true; setup(PLACES[ui.place], ui.y, ui.m, ui.d); syncControls(); render();
 }
+/* Puts every control, on the page and in the large view, in step with the state. */
 function syncControls(){
-  $('time').value = String(Math.round(ui.now) % DAY);
+  all('time').forEach(i => { i.value = String(Math.floor(ui.now) % DAY); });
   $('date').value = ui.y + '-' + String(ui.m + 1).padStart(2, '0') + '-' + String(ui.d).padStart(2, '0');
   $('now').setAttribute('aria-pressed', String(ui.live));
-  document.querySelectorAll('[data-place]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.place === ui.place)));
-  document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === ui.styleC)));
+  const pressed = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(test(b))));
+  pressed('[data-place]', b => +b.dataset.place === ui.place);
+  pressed('[data-style]', b => b.dataset.style === ui.styleC);
+  pressed('[data-face]', b => b.dataset.face === big.key);
+  pressed('[data-bg]', b => b.dataset.bg === big.bg);
+  $('bezel').setAttribute('aria-pressed', String(big.bezel));
+  const s = speedLabel(SPEEDS[ui.speed]);
+  all('speed').forEach(i => { i.value = String(ui.speed); i.setAttribute('aria-valuetext', s); });
+  all('speed-out').forEach(o => { o.textContent = s; });
+  all('play').forEach(b => { b.setAttribute('aria-pressed', String(ui.playing)); b.textContent = ui.playing ? 'Pause' : 'Play'; });
+  $('largeStyles').hidden = big.key !== 'C';
+  $('large').dataset.bg = big.bg;
 }
 
 const NAMES = { A: 'Sun Graph', B: 'Sky and Times', C: 'Sky Ring', D: 'Earth Band', E: 'Polar Earth', F: 'Globe' };
+function faceLabel(key, S){
+  return 'Face ' + key + ', ' + NAMES[key] + (key === 'C' ? ', ' + { digital: 'digital', analog: 'analog', ticks: 'analog with minute ticks' }[ui.styleC] : '') +
+    ', at ' + fmtAP(ui.now) + ' on ' + dateLabel(ui.now) + ' in ' + ENV.place.name + '. Next prayer ' + LABEL[S.nextKey] + ' at ' + fmt(S.next.t) + ', in ' + countdown(S.left) + '.';
+}
+function setLabel(el, label){ if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label); }
 function render(){
   queued = false;
   const S = state(ui.now), h = hijri(ui.now);
-  for (const key of Object.keys(FACES)){
-    const cv = $('face-' + key); if (!cv) continue;
-    drawWatch(cv, c => FACES[key](c, S, ui.styleC));
-    const label = 'Face ' + key + ', ' + NAMES[key] + (key === 'C' ? ', ' + { digital: 'digital', analog: 'analog', ticks: 'analog with minute ticks' }[ui.styleC] : '') +
-      ', at ' + fmtAP(ui.now) + ' on ' + dateLabel(ui.now) + ' in ' + ENV.place.name + '. Next prayer ' + LABEL[S.nextKey] + ' at ' + fmt(S.next.t) + ', in ' + countdown(S.left) + '.';
-    if (cv.getAttribute('aria-label') !== label) cv.setAttribute('aria-label', label);
+  if (big.open){
+    // Only the large face is drawn; the others catch up when the large view closes.
+    const cv = $('largeFace');
+    drawWatch(cv, c => FACES[big.key](c, S, ui.styleC), !big.bezel);
+    setLabel(cv, faceLabel(big.key, S));
+    for (const key of Object.keys(FACES)) stale.add(key);
+  } else {
+    for (const key of Object.keys(FACES)){
+      const cv = $('face-' + key); if (!cv) continue;
+      // A face scrolled out of view waits until it comes back, which keeps playback smooth.
+      if (seen && !seen.has(key)){ stale.add(key); continue; }
+      stale.delete(key);
+      drawWatch(cv, c => FACES[key](c, S, ui.styleC), false);
+      setLabel(cv, faceLabel(key, S));
+    }
   }
-  $('clockOut').textContent = fmtAP(ui.now);
+  all('clock-out').forEach(o => { o.textContent = fmtAP(ui.now); });
   $('summary').textContent = ENV.place.name + ' · ' + dateLabel(ui.now) + (h ? ' · ' + h.label : '') + ' · ' +
     KEYS.map(k => LABEL[k] + ' ' + fmt(T[k])).join(', ');
 }
 function queue(){ if (!queued){ queued = true; requestAnimationFrame(render); } }
+/* Which faces are on screen; null where the browser cannot tell, and then every face is drawn. */
+let seen = null;
+const stale = new Set();
+function watchVisibility(){
+  if (!('IntersectionObserver' in window)) return;
+  seen = new Set(Object.keys(FACES));
+  const io = new IntersectionObserver(entries => {
+    let back = false;
+    for (const e of entries){ const key = e.target.id.slice(5); if (e.isIntersecting){ seen.add(key); if (stale.has(key)) back = true; } else seen.delete(key); }
+    if (back && !big.open) queue();
+  }, { rootMargin: '120px' });
+  for (const key of Object.keys(FACES)){ const cv = $('face-' + key); if (cv) io.observe(cv); }
+}
+
+/*
+  Play moves the time by the clock, not by the screen's frames, so a day takes the same time on any
+  screen and the motion stays even in a screen recording. The speed can change while it plays.
+*/
+let playRun = 0;
+function startPlaying(){
+  ui.playing = true; ui.live = false; syncControls(); showBar();
+  const run = ++playRun;   // a Pause and Play within one frame must not leave two loops running
+  let last = null;
+  const tick = stamp => {
+    if (!ui.playing || run !== playRun) return;
+    // A long gap (the tab was hidden) moves the time on by no more than half a second's worth.
+    const dt = last === null ? 0 : Math.min(stamp - last, 500); last = stamp;
+    ui.now = (ui.now + dt * DAY / (SPEEDS[ui.speed] * 1000)) % DAY;
+    all('time').forEach(i => { i.value = String(Math.floor(ui.now)); });
+    render(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function stopPlaying(){ ui.playing = false; syncControls(); showBar(); }
+function togglePlaying(){ if (ui.playing) stopPlaying(); else startPlaying(); }
+
+/* ---------- the large view ---------- */
+let hideTimer = 0, overBar = false;
+/* Shows the controls; while playing they fade after a moment, and the pointer with them, so a recording shows only the watch. */
+function showBar(){
+  const L = $('large'); L.classList.remove('quiet'); clearTimeout(hideTimer);
+  if (big.open && ui.playing && !overBar) hideTimer = setTimeout(() => { if (ui.playing && !overBar) L.classList.add('quiet'); }, 2500);
+}
+function hideBar(){ clearTimeout(hideTimer); $('large').classList.add('quiet'); }
+const pageParts = () => document.querySelectorAll('body > a.skip, body > header, body > main, body > footer');
+function openLarge(key, opener){
+  big.open = true; big.key = key; big.opener = opener || null;
+  $('large').hidden = false; document.body.classList.add('large-open');
+  pageParts().forEach(el => { el.inert = true; });
+  try { history.replaceState(null, '', '#large-' + key); } catch (e) { /* not allowed here */ }
+  syncControls(); showBar(); render();
+  $('playL').focus();
+}
+function closeLarge(){
+  if (!big.open) return;
+  big.open = false; clearTimeout(hideTimer);
+  $('large').hidden = true; $('large').classList.remove('quiet'); document.body.classList.remove('large-open');
+  pageParts().forEach(el => { el.inert = false; });
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not allowed here */ }
+  render();
+  if (big.opener) big.opener.focus();
+}
+function showFace(key){ big.key = key; syncControls(); showBar(); try { history.replaceState(null, '', '#large-' + key); } catch (e) { /* not allowed here */ } render(); }
+function fromHash(){
+  const m = /^#large-([A-F])$/.exec(location.hash);
+  if (m && !big.open) openLarge(m[1]); else if (m) showFace(m[1]); else closeLarge();
+}
 
 function start(){
   // The places, the date, the time and face C's style.
@@ -691,25 +820,54 @@ function start(){
     const v = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value); if (!v) return;
     ui.y = +v[1]; ui.m = +v[2] - 1; ui.d = +v[3]; ui.live = false; setup(PLACES[ui.place], ui.y, ui.m, ui.d); syncControls(); render();
   });
-  $('time').addEventListener('input', e => { ui.now = +e.target.value; if (ui.live){ ui.live = false; $('now').setAttribute('aria-pressed', 'false'); } queue(); });
-  $('now').addEventListener('click', () => { stopPlaying(); goLive(); });
+  all('time').forEach(i => i.addEventListener('input', e => {
+    ui.now = +e.target.value; ui.live = false;
+    all('time').forEach(o => { if (o !== e.target) o.value = e.target.value; });
+    $('now').setAttribute('aria-pressed', 'false'); queue();
+  }));
+  $('now').addEventListener('click', () => { if (ui.playing) stopPlaying(); goLive(); });
   document.querySelectorAll('[data-before]').forEach(b => b.addEventListener('click', () => {
-    stopPlaying(); ui.live = false; ui.now = ((T[b.dataset.before] - 10) % DAY + DAY) % DAY; syncControls(); render();
+    if (ui.playing) stopPlaying();
+    ui.live = false; ui.now = ((T[b.dataset.before] - 10) % DAY + DAY) % DAY; syncControls(); render();
   }));
   document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { ui.styleC = b.dataset.style; syncControls(); render(); }));
-  $('play').addEventListener('click', () => { if (ui.playing) stopPlaying(); else startPlaying(); });
+  all('play').forEach(b => b.addEventListener('click', togglePlaying));
+  all('speed').forEach(i => i.addEventListener('input', e => { ui.speed = +e.target.value; syncControls(); }));
+
+  // The large view.
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openLarge(b.dataset.open, b)));
+  document.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => showFace(b.dataset.face)));
+  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => { big.bg = b.dataset.bg; syncControls(); }));
+  $('bezel').addEventListener('click', () => { big.bezel = !big.bezel; syncControls(); render(); });
+  $('largeClose').addEventListener('click', closeLarge);
+  const L = $('large'), bar = $('largeBar');
+  L.addEventListener('pointermove', showBar);
+  // A click on the watch or around it hides or shows the controls, for a still picture.
+  L.addEventListener('click', e => { if (bar.contains(e.target)) return; if (L.classList.contains('quiet')) showBar(); else hideBar(); });
+  bar.addEventListener('pointerenter', () => { overBar = true; showBar(); });
+  bar.addEventListener('pointerleave', () => { overBar = false; showBar(); });
+  document.addEventListener('keydown', e => {
+    if (!big.open) return;
+    const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'BUTTON' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (e.key === 'Escape'){ closeLarge(); return; }
+    showBar();
+    if ((e.key === ' ' || e.key === 'k') && !typing){ e.preventDefault(); togglePlaying(); }
+    else if (e.key === 'h' && !typing){ hideBar(); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t && t.tagName === 'INPUT')){
+      const keys = Object.keys(FACES), i = keys.indexOf(big.key);
+      showFace(keys[(i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]);
+    }
+  });
+  window.addEventListener('hashchange', fromHash);
+
   // Keep the faces on the current minute while they show now.
   setInterval(() => { if (ui.live && !ui.playing){ const n = nowAtPlace(); if (n.t !== ui.now || n.d !== ui.d){ goLive(); } } }, 15000);
   window.addEventListener('resize', queue);
+  watchVisibility();
   goLive();
+  if (/^#large-[A-F]$/.test(location.hash)) fromHash();
   if (document.fonts && document.fonts.load) document.fonts.load('300 40px Saira').then(queue, () => {});
 }
-function startPlaying(){
-  ui.playing = true; ui.live = false; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Pause'; $('now').setAttribute('aria-pressed', 'false');
-  const tick = () => { if (!ui.playing) return; ui.now = (ui.now + 2) % DAY; $('time').value = String(Math.round(ui.now)); render(); requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}
-function stopPlaying(){ ui.playing = false; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = 'Play the day'; }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -102,11 +102,17 @@
     font: inherit; font-size: 15px; color: var(--text); background: var(--surface-2);
     border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-height: 36px;
   }
+  .play { display: grid; grid-template-columns: auto minmax(0, 1fr) 9.5em; gap: 16px; align-items: center; width: 100%; }
+  .play .chip { min-width: 5.5em; }
+  #speed { width: 100%; accent-color: var(--accent-strong); margin: 0; min-height: 28px; }
+  #speedOut { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
   .summary { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
   @media (max-width: 640px) {
     .controls { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
     .controls .name { margin-top: 6px; }
     .time { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .play { grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }
+    #speedOut { grid-column: 1 / -1; }
   }
 
   /* The faces */
@@ -131,6 +137,47 @@
   footer a { color: var(--muted); }
   footer a:hover { color: var(--text); }
   footer .tm { flex-basis: 100%; }
+
+  /* The large view: one face filling the window, for a close look and for recording clips. */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  p.open { margin: 6px 0 0; }
+  body.large-open { overflow: hidden; }
+  .large { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: #000; }
+  .large[hidden] { display: none; }
+  .large[data-bg="dark"] { background: #16181c; }
+  .large[data-bg="light"] { background: #f2efe7; }
+  #largeFace { display: block; width: min(94vmin, 1200px); height: auto; aspect-ratio: 1; }
+  .large[data-bg="light"] #largeFace { filter: drop-shadow(0 18px 36px rgba(40, 30, 10, 0.2)); }
+  .large .bar {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: max(16px, env(safe-area-inset-bottom, 0px)); width: min(1000px, calc(100% - 32px));
+    display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(22, 24, 28, 0.9); border: 1px solid #2a2e35; color: #eef0f2; font-size: 14px;
+    transition: opacity 0.4s;
+  }
+  .large.quiet .bar { opacity: 0; pointer-events: none; }
+  .large.quiet { cursor: none; }
+  .bar .line { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .bar .group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bar .group[hidden] { display: none; }
+  .bar .spacer { flex: 1 1 auto; }
+  .bar .chip { background: #1e2127; color: #eef0f2; border-color: #2a2e35; }
+  .bar .chip:hover { border-color: #a3a9b2; }
+  .bar .chip[aria-pressed="true"] { border-color: #ecd9a6; color: #ecd9a6; }
+  .bar .chip:focus-visible { outline: 2px solid #ecd9a6; outline-offset: 2px; }
+  .bar input[type="range"] { flex: 1 1 140px; min-width: 120px; margin: 0; accent-color: #d9bd72; }
+  .bar output { color: #a3a9b2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar output.clock { color: #eef0f2; min-width: 5.5em; text-align: right; }
+  .bar .hint { margin: 0; color: #a3a9b2; font-size: 13px; flex: 1 1 20em; }
+  .bar .touch { display: none; }
+  @media (hover: none) { .bar .keys { display: none; } .bar .touch { display: inline; } }
+  /* On a tall screen the controls sit under the watch instead of over it. */
+  @media (max-aspect-ratio: 1/1) {
+    .large { flex-direction: column; justify-content: flex-start; gap: 16px; padding: max(24px, env(safe-area-inset-top, 0px)) 0 16px; overflow-y: auto; }
+    #largeFace { width: min(94vw, 1200px); flex: none; }
+    .large .bar { position: static; transform: none; width: calc(100% - 32px); flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .large .bar { transition: none; } }
 </style>
 </head>
 <body>
@@ -173,8 +220,8 @@
 
       <label class="name" for="time">Time</label>
       <div class="time">
-        <output id="clockOut" for="time">12:00 pm</output>
-        <input type="range" id="time" min="0" max="1439" step="1" value="720">
+        <output id="clockOut" for="time" data-role="clock-out">12:00 pm</output>
+        <input type="range" id="time" data-role="time" min="0" max="1439" step="1" value="720">
       </div>
 
       <span class="name" id="beforeName">10 minutes before</span>
@@ -185,7 +232,13 @@
         <button type="button" class="chip" data-before="asr">Asr</button>
         <button type="button" class="chip" data-before="maghrib">Maghrib</button>
         <button type="button" class="chip" data-before="isha">Isha</button>
-        <button type="button" class="chip" id="play" aria-pressed="false">Play the day</button>
+      </div>
+
+      <label class="name" for="speed">Play the day</label>
+      <div class="play">
+        <button type="button" class="chip" id="play" data-role="play" aria-pressed="false">Play</button>
+        <input type="range" id="speed" data-role="speed" min="0" max="10" step="1" value="5" aria-describedby="speedOut">
+        <output id="speedOut" for="speed" data-role="speed-out">A day in 1 min</output>
       </div>
 
       <p class="summary" id="summary" aria-live="polite"></p>
@@ -197,6 +250,7 @@
         <figcaption>
           <h2>A <span>·</span> Sun Graph</h2>
           <p>The whole day from left to right, with Dhuhr in the middle. The sun moves along its curve, and a dotted line marks each prayer time, the next one in gold.</p>
+          <p class="open"><button type="button" class="chip" data-open="A" aria-label="Large view of face A, Sun Graph">Large view</button></p>
         </figcaption>
       </figure>
       <figure class="face">
@@ -204,6 +258,7 @@
         <figcaption>
           <h2>B <span>·</span> Sky and Times</h2>
           <p>The sun stays in the middle while the day scrolls past behind it, over a grid of the six times with their names.</p>
+          <p class="open"><button type="button" class="chip" data-open="B" aria-label="Large view of face B, Sky and Times">Large view</button></p>
         </figcaption>
       </figure>
       <figure class="face">
@@ -216,6 +271,7 @@
             <button type="button" class="chip" data-style="analog" aria-pressed="false">Analog</button>
             <button type="button" class="chip" data-style="ticks" aria-pressed="false">Analog with ticks</button>
           </div>
+          <p class="open"><button type="button" class="chip" data-open="C" aria-label="Large view of face C, Sky Ring">Large view</button></p>
         </figcaption>
       </figure>
       <figure class="face">
@@ -223,6 +279,7 @@
         <figcaption>
           <h2>D <span>·</span> Earth Band</h2>
           <p>The whole Earth with you in the middle. Each line is where that prayer time is happening right now, and it comes towards you from the right.</p>
+          <p class="open"><button type="button" class="chip" data-open="D" aria-label="Large view of face D, Earth Band">Large view</button></p>
         </figcaption>
       </figure>
       <figure class="face">
@@ -230,6 +287,7 @@
         <figcaption>
           <h2>E <span>·</span> Polar Earth</h2>
           <p>The Sky Ring with the Earth inside it, seen from above the North Pole. The sun on the ring stands over the half of the Earth it is lighting.</p>
+          <p class="open"><button type="button" class="chip" data-open="E" aria-label="Large view of face E, Polar Earth">Large view</button></p>
         </figcaption>
       </figure>
       <figure class="face">
@@ -237,6 +295,7 @@
         <figcaption>
           <h2>F <span>·</span> Globe</h2>
           <p>Your side of the Earth, with you in the middle. The daylight and the six prayer lines cross it from the east, and each line reaches you at its time.</p>
+          <p class="open"><button type="button" class="chip" data-open="F" aria-label="Large view of face F, Globe">Large view</button></p>
         </figcaption>
       </figure>
     </div>
@@ -265,6 +324,48 @@
     <span class="tm">Wear OS and Google Play are trademarks of Google LLC. Only Prayer Times is not made or endorsed by Google.</span>
   </div>
 </footer>
+
+<div id="large" class="large" role="dialog" aria-modal="true" aria-labelledby="largeTitle" data-bg="black" hidden>
+  <h2 id="largeTitle" class="sr-only">Large view of a watch face</h2>
+  <canvas id="largeFace" role="img" aria-label="Watch face" width="900" height="900"></canvas>
+  <div class="bar" id="largeBar">
+    <div class="line">
+      <div class="group" role="group" aria-label="Face">
+        <button type="button" class="chip" data-face="A" aria-pressed="false">A</button>
+        <button type="button" class="chip" data-face="B" aria-pressed="false">B</button>
+        <button type="button" class="chip" data-face="C" aria-pressed="true">C</button>
+        <button type="button" class="chip" data-face="D" aria-pressed="false">D</button>
+        <button type="button" class="chip" data-face="E" aria-pressed="false">E</button>
+        <button type="button" class="chip" data-face="F" aria-pressed="false">F</button>
+      </div>
+      <div class="group" role="group" aria-label="Style of face C" id="largeStyles">
+        <button type="button" class="chip" data-style="digital" aria-pressed="true">Digital</button>
+        <button type="button" class="chip" data-style="analog" aria-pressed="false">Analog</button>
+        <button type="button" class="chip" data-style="ticks" aria-pressed="false">Analog with ticks</button>
+      </div>
+      <span class="spacer"></span>
+      <button type="button" class="chip" id="largeClose">Close</button>
+    </div>
+    <div class="line">
+      <button type="button" class="chip" id="playL" data-role="play" aria-pressed="false">Play</button>
+      <label class="sr-only" for="speedL">Speed</label>
+      <input type="range" id="speedL" data-role="speed" min="0" max="10" step="1" value="5">
+      <output data-role="speed-out" for="speedL">A day in 1 min</output>
+      <label class="sr-only" for="timeL">Time</label>
+      <output class="clock" data-role="clock-out" for="timeL">12:00 pm</output>
+      <input type="range" id="timeL" data-role="time" min="0" max="1439" step="1" value="720">
+    </div>
+    <div class="line">
+      <button type="button" class="chip" id="bezel" aria-pressed="true">Bezel</button>
+      <div class="group" role="group" aria-label="Background">
+        <button type="button" class="chip" data-bg="black" aria-pressed="true">Black</button>
+        <button type="button" class="chip" data-bg="dark" aria-pressed="false">Dark</button>
+        <button type="button" class="chip" data-bg="light" aria-pressed="false">Light</button>
+      </div>
+      <p class="hint">While it plays, these controls fade away. <span class="keys">Click the watch, or press H, to hide them for a still picture. Space plays and pauses, the arrows change the face, Esc closes.</span><span class="touch">Tap the watch to hide them for a still picture.</span></p>
+    </div>
+  </div>
+</div>
 
 <script src="faces/earth-110m.js" defer></script>
 <script src="faces/faces.js" defer></script>
