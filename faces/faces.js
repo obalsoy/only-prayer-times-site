@@ -680,7 +680,7 @@ const ui = { place: 0, y: 2026, m: 0, d: 1, now: 720, live: true, styleC: 'digit
 const SPEEDS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600];
 function speedLabel(s){ const m = Math.floor(s / 60), r = s % 60; return 'A day in ' + (m ? m + ' min' + (r ? ' ' + r + ' s' : '') : r + ' s'); }
 /* The large view: one face filling the window, for looking closely and for recording clips. */
-const big = { open: false, key: 'C', bezel: true, bg: 'black', opener: null };
+const big = { open: false, key: 'C', bezel: true, bg: 'black', panel: true, opener: null };
 let queued = false;
 
 /* The date and time now at the chosen place, from this device's clock. */
@@ -762,7 +762,7 @@ function watchVisibility(){
 */
 let playRun = 0;
 function startPlaying(){
-  ui.playing = true; ui.live = false; syncControls(); showBar();
+  ui.playing = true; ui.live = false; syncControls();
   const run = ++playRun;   // a Pause and Play within one frame must not leave two loops running
   let last = null;
   const tick = stamp => {
@@ -775,36 +775,48 @@ function startPlaying(){
   };
   requestAnimationFrame(tick);
 }
-function stopPlaying(){ ui.playing = false; syncControls(); showBar(); }
+function stopPlaying(){ ui.playing = false; syncControls(); }
 function togglePlaying(){ if (ui.playing) stopPlaying(); else startPlaying(); }
 
 /* ---------- the large view ---------- */
-let hideTimer = 0, overBar = false;
-/* Shows the controls; while playing they fade after a moment, and the pointer with them, so a recording shows only the watch. */
-function showBar(){
-  const L = $('large'); L.classList.remove('quiet'); clearTimeout(hideTimer);
-  if (big.open && ui.playing && !overBar) hideTimer = setTimeout(() => { if (ui.playing && !overBar) L.classList.add('quiet'); }, 2500);
+/*
+  The controls sit beside the watch, or under it on a tall screen, so they never cover it. Hiding
+  them (the button, a click on the watch, or H) leaves the watch alone with a small "Show controls"
+  button, which fades away with the pointer after a moment, so a recording shows only the watch.
+*/
+let idleTimer = 0;
+function wake(){
+  const L = $('large'); L.classList.remove('idle'); clearTimeout(idleTimer);
+  if (big.open && !big.panel) idleTimer = setTimeout(() => L.classList.add('idle'), 2500);
 }
-function hideBar(){ clearTimeout(hideTimer); $('large').classList.add('quiet'); }
+function setPanel(shown){
+  big.panel = shown;
+  $('large').classList.toggle('no-panel', !shown);
+  $('showPanel').hidden = shown;
+  wake(); queue();   // the watch has a different amount of room now
+  const next = shown ? $('hidePanel') : $('showPanel');
+  if (document.activeElement && $('large').contains(document.activeElement)) next.focus({ preventScroll: true });
+}
 const pageParts = () => document.querySelectorAll('body > a.skip, body > header, body > main, body > footer');
 function openLarge(key, opener){
   big.open = true; big.key = key; big.opener = opener || null;
   $('large').hidden = false; document.body.classList.add('large-open');
   pageParts().forEach(el => { el.inert = true; });
   try { history.replaceState(null, '', '#large-' + key); } catch (e) { /* not allowed here */ }
-  syncControls(); showBar(); render();
-  $('playL').focus();
+  $('large').classList.toggle('no-panel', !big.panel); $('showPanel').hidden = big.panel;
+  syncControls(); wake(); render();
+  (big.panel ? $('playL') : $('showPanel')).focus({ preventScroll: true });
 }
 function closeLarge(){
   if (!big.open) return;
-  big.open = false; clearTimeout(hideTimer);
-  $('large').hidden = true; $('large').classList.remove('quiet'); document.body.classList.remove('large-open');
+  big.open = false; clearTimeout(idleTimer);
+  $('large').hidden = true; $('large').classList.remove('idle'); document.body.classList.remove('large-open');
   pageParts().forEach(el => { el.inert = false; });
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not allowed here */ }
   render();
   if (big.opener) big.opener.focus();
 }
-function showFace(key){ big.key = key; syncControls(); showBar(); try { history.replaceState(null, '', '#large-' + key); } catch (e) { /* not allowed here */ } render(); }
+function showFace(key){ big.key = key; syncControls(); try { history.replaceState(null, '', '#large-' + key); } catch (e) { /* not allowed here */ } render(); }
 function fromHash(){
   const m = /^#large-([A-F])$/.exec(location.hash);
   if (m && !big.open) openLarge(m[1]); else if (m) showFace(m[1]); else closeLarge();
@@ -840,19 +852,18 @@ function start(){
   document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => { big.bg = b.dataset.bg; syncControls(); }));
   $('bezel').addEventListener('click', () => { big.bezel = !big.bezel; syncControls(); render(); });
   $('largeClose').addEventListener('click', closeLarge);
-  const L = $('large'), bar = $('largeBar');
-  L.addEventListener('pointermove', showBar);
-  // A click on the watch or around it hides or shows the controls, for a still picture.
-  L.addEventListener('click', e => { if (bar.contains(e.target)) return; if (L.classList.contains('quiet')) showBar(); else hideBar(); });
-  bar.addEventListener('pointerenter', () => { overBar = true; showBar(); });
-  bar.addEventListener('pointerleave', () => { overBar = false; showBar(); });
+  $('hidePanel').addEventListener('click', () => setPanel(false));
+  $('showPanel').addEventListener('click', () => setPanel(true));
+  $('large').addEventListener('pointermove', wake);
+  // A click on the watch, or round it, hides or shows the controls.
+  $('largeStage').addEventListener('click', () => setPanel(!big.panel));
   document.addEventListener('keydown', e => {
     if (!big.open) return;
     const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'BUTTON' || t.tagName === 'TEXTAREA' || t.isContentEditable);
     if (e.key === 'Escape'){ closeLarge(); return; }
-    showBar();
+    wake();
     if ((e.key === ' ' || e.key === 'k') && !typing){ e.preventDefault(); togglePlaying(); }
-    else if (e.key === 'h' && !typing){ hideBar(); }
+    else if (e.key === 'h' && !(t && t.tagName === 'INPUT')){ setPanel(!big.panel); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t && t.tagName === 'INPUT')){
       const keys = Object.keys(FACES), i = keys.indexOf(big.key);
       showFace(keys[(i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]);
